@@ -27,42 +27,54 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      if (item.name !== AGED_BRIE && item.name !== BACKSTAGE_PASSES) {
-        if (item.name !== SULFURAS) {
-          this.decreaseQuality(item);
-        }
-      } else {
-        this.increaseQuality(item);
-        if (item.name === BACKSTAGE_PASSES) {
-          if (item.sellIn < BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
-            this.increaseQuality(item);
-          }
-          if (item.sellIn < BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
-            this.increaseQuality(item);
-          }
-        }
-      }
-
-      if (item.name !== SULFURAS) {
-        item.sellIn--;
-      }
-
-      if (item.sellIn < 0) {
-        if (item.name !== AGED_BRIE) {
-          if (item.name !== BACKSTAGE_PASSES) {
-            if (item.name !== SULFURAS) {
-              this.decreaseQuality(item);
-            }
-          } else {
-            item.quality = MIN_QUALITY;
-          }
-        } else {
-          this.increaseQuality(item);
-        }
-      }
+      this.updateItem(item);
     }
 
     return this.items;
+  }
+
+  private updateItem(item: Item) {
+    this.updateQualityForTheDay(item);
+    this.decreaseSellIn(item);
+    if (item.sellIn < 0) {
+      this.updateQualityOnceExpired(item);
+    }
+  }
+
+  private updateQualityForTheDay(item: Item) {
+    if (item.name === AGED_BRIE) {
+      this.increaseQuality(item);
+    } else if (item.name === BACKSTAGE_PASSES) {
+      this.updateBackstagePassQuality(item);
+    } else if (item.name !== SULFURAS) {
+      this.decreaseQuality(item);
+    }
+  }
+
+  private updateBackstagePassQuality(item: Item) {
+    this.increaseQuality(item);
+    if (item.sellIn < BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
+      this.increaseQuality(item);
+    }
+    if (item.sellIn < BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
+      this.increaseQuality(item);
+    }
+  }
+
+  private decreaseSellIn(item: Item) {
+    if (item.name !== SULFURAS) {
+      item.sellIn--;
+    }
+  }
+
+  private updateQualityOnceExpired(item: Item) {
+    if (item.name === AGED_BRIE) {
+      this.increaseQuality(item);
+    } else if (item.name === BACKSTAGE_PASSES) {
+      item.quality = MIN_QUALITY;
+    } else if (item.name !== SULFURAS) {
+      this.decreaseQuality(item);
+    }
   }
 
   private increaseQuality(item: Item) {
