@@ -8,6 +8,9 @@ export class GildedRose {
   private readonly updaterFactory = new ItemUpdaterFactory();
 
   constructor(items = [] as Array<Item>) {
+    if (!Array.isArray(items) || items.some((item) => !(item instanceof Item))) {
+      throw new Error('Inventory must be an array of Item instances');
+    }
     this.items = items;
   }
 

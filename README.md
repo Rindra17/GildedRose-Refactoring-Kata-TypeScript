@@ -55,3 +55,20 @@ There are instructions in the [TextTest Readme](../texttests/README.md) for sett
     interpreter:python
 
 
+
+## Refactoring notes
+
+Work was done in small steps, each protected by tests:
+
+1. Characterization tests (`test/jest/gilded-rose.spec.ts`) freeze the behavior of the legacy code.
+2. A golden master (`test/jest/golden-master.spec.ts`, reference in `test/jest/golden-master.txt`) compares
+   thousands of item/day scenarios with the output of the original code. Regenerate it only for an intended
+   behavior change: `GOLDEN_UPDATE=1 npx jest test/jest/golden-master.spec.ts`.
+3. Constants and helpers were extracted, then `updateQuality` was split into small methods.
+4. The conditionals were replaced by polymorphism: `ItemUpdaterFactory` picks an `ItemUpdater`;
+   `BaseItemUpdater` is the template of a daily update (quality, sell-in, expired adjustment).
+5. Conjured items (`Conjured*`) degrade twice as fast, through `DegradingItemUpdater(2)`.
+6. Normal and conjured updaters were merged into `DegradingItemUpdater`, parameterized by its daily rate.
+   An invalid inventory (not an array, or containing a non-`Item`) is rejected with an error.
+
+Note: the mocha, vitest and `approvals.spec.ts` samples are the kata's originals and are not maintained here.

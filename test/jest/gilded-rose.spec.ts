@@ -117,3 +117,12 @@ describe('Inventory', () => {
     expect(() => new GildedRose([]).updateQuality()).not.toThrow();
   });
 });
+
+describe('Invalid input', () => {
+  it('rejects an inventory that is not an array', () => {
+    expect(() => new GildedRose(null as any)).toThrow();
+  });
+  it('rejects an inventory containing a non-Item', () => {
+    expect(() => new GildedRose([new Item(NORMAL, 1, 1), null as any])).toThrow();
+  });
+});
